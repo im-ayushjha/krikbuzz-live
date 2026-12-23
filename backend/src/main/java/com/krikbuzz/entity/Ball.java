@@ -40,15 +40,67 @@ public class Ball {
     @Column(nullable = false)
     private Integer overNumber;
 
-    private String batterName;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "striker_id", nullable = false)
+    private Player striker;
 
-    private String bowlerName;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "non_striker_id", nullable = false)
+    private Player nonStriker;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "bowler_id", nullable = false)
+    private Player bowler;
 
     @Column(nullable = false)
     private Integer batterRuns;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer wideRuns = 0;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer noBallRuns = 0;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer byeRuns = 0;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer legByeRuns = 0;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer penaltyRuns = 0;
+
     @Column(nullable = false)
     private Integer extras;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer completedRuns = 0;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer boundaryRuns = 0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private BoundaryType boundaryType = BoundaryType.NONE;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dismissed_batter_id")
+    private Player dismissedBatter;
+
+    @Enumerated(EnumType.STRING)
+    private DismissalEnd dismissalEnd;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ExtraType extraType;
 
     @Column(nullable = false)
     private Integer totalRuns;
@@ -63,4 +115,11 @@ public class Ball {
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
 }

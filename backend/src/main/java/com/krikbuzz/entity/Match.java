@@ -18,24 +18,32 @@ public class Match {
     @Id
     private String id;
 
-    @Column(nullable = false)
-    private String team1;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "team1_id", nullable = false)
+    private Team team1;
 
-    @Column(nullable = false)
-    private String team2;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "team2_id", nullable = false)
+    private Team team2;
 
+    @Column(length = 150)
     private String venue;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20)
+    private MatchFormat matchFormat;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private MatchStatus matchStatus;
 
-    @Column(nullable = false)
     private Integer totalOvers;
 
     private Integer currentInnings;
 
-    private String tossWinner;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "toss_winner_id")
+    private Team tossWinner;
 
     @Enumerated(EnumType.STRING)
     private TossDecision tossDecision;
@@ -46,5 +54,13 @@ public class Match {
 
     private LocalDateTime completedAt;
 
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
 }

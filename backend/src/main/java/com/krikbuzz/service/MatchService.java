@@ -7,6 +7,7 @@ import com.krikbuzz.exception.ResourceNotFoundException;
 import com.krikbuzz.repository.MatchRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -16,7 +17,7 @@ public class MatchService {
 
     private final MatchRepository matchRepository;
 
-    // Get all matches
+    @Transactional(readOnly = true)
     public List<MatchResponse> getAllMatches() {
         return matchRepository.findAll()
                 .stream()
@@ -24,7 +25,7 @@ public class MatchService {
                 .toList();
     }
 
-    // Get match by ID
+    @Transactional(readOnly = true)
     public MatchResponse getMatchById(String id) {
         Match match = matchRepository.findById(id)
                 .orElseThrow(() ->
@@ -37,13 +38,16 @@ public class MatchService {
     private MatchResponse mapToResponse(Match match) {
         return new MatchResponse(
                 match.getId(),
-                match.getTeam1(),
-                match.getTeam2(),
+                match.getTeam1().getName(),
+                match.getTeam2().getName(),
                 match.getVenue(),
+                match.getMatchFormat(),
                 match.getMatchStatus(),
                 match.getTotalOvers(),
                 match.getCurrentInnings(),
-                match.getTossWinner(),
+                match.getTossWinner() != null
+                        ? match.getTossWinner().getName()
+                        : null,
                 match.getTossDecision(),
                 match.getScheduledAt(),
                 match.getStartedAt(),

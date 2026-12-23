@@ -1,6 +1,7 @@
 
 package com.krikbuzz.dto;
 
+import com.krikbuzz.entity.MatchFormat;
 import com.krikbuzz.entity.MatchStatus;
 import com.krikbuzz.entity.TossDecision;
 
@@ -11,6 +12,7 @@ public record MatchResponse(
         String team1,
         String team2,
         String venue,
+        MatchFormat matchFormat,
         MatchStatus matchStatus,
         Integer totalOvers,
         Integer currentInnings,
