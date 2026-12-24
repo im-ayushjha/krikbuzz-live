@@ -57,6 +57,13 @@ public class Match {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "winner_team_id")
+    private Team winnerTeam;
+
+    @Column(length = 100)
+    private String resultDescription;
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {

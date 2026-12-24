@@ -12,12 +12,38 @@ import org.springframework.stereotype.Component;
 public class BallSimulatorScheduler {
 
     private final BallSimulatorService ballSimulatorService;
+    private final DemoMatchManagerService demoMatchManagerService;
 
-    @Scheduled(fixedDelay = 3000)
+
+    @Scheduled(initialDelay = 10000, fixedDelay = 3000)
     public void simulateBall() {
 
-        ballSimulatorService.simulateNextBall("demo");
+        try {
+            // Get the current active demo match.
+            String matchId = demoMatchManagerService
+                    .getOrCreateActiveDemoMatch()
+                    .getId();
 
-        log.info("Automatic ball simulation executed for match: demo");
+            // Simulate the next delivery.
+            var result = ballSimulatorService.simulateNextBall(matchId);
+
+            if (result.isPresent()) {
+                log.info(
+                        "Ball simulated successfully for match: {}",
+                        matchId
+                );
+            } else {
+                log.info(
+                        "No ball generated for match: {}",
+                        matchId
+                );
+            }
+
+        } catch (Exception exception) {
+            log.error(
+                    "Error while simulating the next ball",
+                    exception
+            );
+        }
     }
 }

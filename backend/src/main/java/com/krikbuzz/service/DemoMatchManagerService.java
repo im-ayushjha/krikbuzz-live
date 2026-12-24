@@ -20,6 +20,7 @@ public class DemoMatchManagerService {
     private final MatchRepository matchRepository;
     private final TeamRepository teamRepository;
     private final InningsRepository inningsRepository;
+    private final DemoMatchSetupService demoMatchSetupService;
 
     @Transactional
     public Match getOrCreateActiveDemoMatch() {
@@ -111,6 +112,9 @@ public class DemoMatchManagerService {
                 .build();
 
         inningsRepository.save(innings);
+
+        // Initialize opening batters and bowler.
+        demoMatchSetupService.initializeFirstInnings(match, innings);
 
         return match;
     }

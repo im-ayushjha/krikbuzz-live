@@ -6,20 +6,18 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+
 @Entity
-@Table(
-        name = "innings_batters",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "uk_innings_player",
-                        columnNames = {"innings_id", "player_id"}
-                ),
-                @UniqueConstraint(
-                        name = "uk_innings_batting_position",
-                        columnNames = {"innings_id", "batting_position"}
-                )
-        }
-)
+@Table(name = "innings_batters", uniqueConstraints = {
+        @UniqueConstraint(
+                name = "uk_innings_player",
+                columnNames = {"innings_id", "player_id"}
+        ),
+        @UniqueConstraint(
+                name = "uk_innings_batting_position",
+                columnNames = {"innings_id", "batting_position"}
+        )
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -42,6 +40,28 @@ public class InningsBatter {
     @Column(name = "batting_position", nullable = false)
     private Integer battingPosition;
 
+    // Batting statistics
+    @Builder.Default
+    @Column(name = "runs_scored", nullable = false)
+    private Integer runsScored = 0;
+
+    @Builder.Default
+    @Column(name = "balls_faced", nullable = false)
+    private Integer ballsFaced = 0;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer fours = 0;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer sixes = 0;
+
+    @Builder.Default
+    @Column(name = "dot_balls", nullable = false)
+    private Integer dotBalls = 0;
+
+    // Batter status
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default
