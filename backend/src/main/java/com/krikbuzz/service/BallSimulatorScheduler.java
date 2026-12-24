@@ -1,6 +1,7 @@
 
 package com.krikbuzz.service;
 
+import com.krikbuzz.websocket.BallWebSocketHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -13,7 +14,7 @@ public class BallSimulatorScheduler {
 
     private final BallSimulatorService ballSimulatorService;
     private final DemoMatchManagerService demoMatchManagerService;
-
+    private final BallWebSocketHandler ballWebSocketHandler;
 
     @Scheduled(initialDelay = 10000, fixedDelay = 3000)
     public void simulateBall() {
@@ -28,15 +29,16 @@ public class BallSimulatorScheduler {
             var result = ballSimulatorService.simulateNextBall(matchId);
 
             if (result.isPresent()) {
-                log.info(
-                        "Ball simulated successfully for match: {}",
-                        matchId
-                );
+
+                var ball = result.get();
+
+                // Broadcast the newly generated ball to connected users.
+                ballWebSocketHandler.broadcast(ball);
+
+                log.info("Ball simulated and broadcast successfully for match: {}", matchId);
+
             } else {
-                log.info(
-                        "No ball generated for match: {}",
-                        matchId
-                );
+                log.info("No ball generated for match: {}", matchId);
             }
 
         } catch (Exception exception) {
